@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Predizione Vendite</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__content">
+                <div class="header__icon">📊</div>
+                <h1 class="header__title">Dashboard Predizione Vendite</h1>
+                <p class="header__subtitle">
+                    Predici le vendite del tuo prodotto basandoti sui budget pubblicitari per TV, Radio e Giornali
+                </p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="grid">
+                <!-- Form Section -->
+                <section class="form-section card">
+                    <h2>Inserisci i Budget Pubblicitari</h2>
+                    <form id="predictionForm" class="prediction-form">
+                        <div class="form-group">
+                            <label for="tvBudget" class="form-label">Budget TV ($)</label>
+                            <input type="number" id="tvBudget" class="form-control" 
+                                   placeholder="Es. 150.0" min="0" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="radioBudget" class="form-label">Budget Radio ($)</label>
+                            <input type="number" id="radioBudget" class="form-control" 
+                                   placeholder="Es. 30.0" min="0" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newspaperBudget" class="form-label">Budget Giornali ($)</label>
+                            <input type="number" id="newspaperBudget" class="form-control" 
+                                   placeholder="Es. 40.0" min="0" step="0.1" required>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="predictBtn">
+                                <span class="btn-text">Predici Vendite</span>
+                                <div class="loading-spinner" id="loadingSpinner"></div>
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Examples Section -->
+                <section class="examples-section card">
+                    <h2>Esempi Predefiniti</h2>
+                    <div class="examples-grid">
+                        <button class="example-btn" data-tv="50" data-radio="10" data-newspaper="15">
+                            <h3>Budget Basso</h3>
+                            <p>TV: $50, Radio: $10, Giornali: $15</p>
+                        </button>
+                        <button class="example-btn" data-tv="150" data-radio="30" data-newspaper="40">
+                            <h3>Budget Medio</h3>
+                            <p>TV: $150, Radio: $30, Giornali: $40</p>
+                        </button>
+                        <button class="example-btn" data-tv="250" data-radio="45" data-newspaper="60">
+                            <h3>Budget Alto</h3>
+                            <p>TV: $250, Radio: $45, Giornali: $60</p>
+                        </button>
+                        <button class="example-btn" data-tv="200" data-radio="0" data-newspaper="0">
+                            <h3>Solo TV</h3>
+                            <p>TV: $200, Radio: $0, Giornali: $0</p>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Results Section -->
+                <section class="results-section card" id="resultsSection" style="display: none;">
+                    <h2>Risultato Predizione</h2>
+                    <div class="result-display">
+                        <div class="result-value">
+                            <span class="currency">$</span>
+                            <span id="predictionResult">0.00</span>
+                        </div>
+                        <p class="result-label">Vendite Previste</p>
+                    </div>
+                    <div class="result-details">
+                        <h3>Dettagli Input:</h3>
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">Budget TV:</span>
+                                <span class="detail-value">$<span id="tvInput">0</span></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Budget Radio:</span>
+                                <span class="detail-value">$<span id="radioInput">0</span></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Budget Giornali:</span>
+                                <span class="detail-value">$<span id="newspaperInput">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Info Section -->
+                <section class="info-section card">
+                    <h2>Informazioni sul Modello</h2>
+                    <div class="info-content">
+                        <p><strong>Algoritmo:</strong> Random Forest Regressor</p>
+                        <p><strong>Accuratezza:</strong> R² = 98.13%</p>
+                        <p><strong>Fattori più influenti:</strong></p>
+                        <ul>
+                            <li>Budget TV (62.5%)</li>
+                            <li>Budget Radio (36.2%)</li>
+                            <li>Budget Giornali (1.3%)</li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Sistema di Predizione Vendite - Powered by Machine Learning</p>
+        </footer>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal-overlay" id="errorModal" style="display: none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Errore</h3>
+                <button class="modal-close" onclick="closeErrorModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">Errore sconosciuto</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeErrorModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- esempio chiamata AJAX -->
+    <script>
+    fetch('http://localhost:5001/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            tv_budget: 100,
+            radio_budget: 20,
+            newspaper_budget: 30
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+    });
+    </script>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
